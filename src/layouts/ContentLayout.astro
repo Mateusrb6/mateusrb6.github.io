@@ -1,24 +1,39 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
 
-const { title, description, date, tags = [], lang = "pt-BR", backHref } = Astro.props;
+const { title, description, date, facts = [], tags = [], lang = "pt-BR", backHref, headings = [] } = Astro.props;
+const sections = headings.filter((heading: { depth: number }) => heading.depth === 2);
+const hasToc = sections.length > 2;
 const isEnglish = lang === "en";
+const backLabel = Astro.url.pathname.includes("/writeups/")
+  ? (isEnglish ? "All write-ups" : "Todos os write-ups")
+  : (isEnglish ? "All articles" : "Todos os artigos");
+const details = [
+  ...facts,
+  { label: isEnglish ? "Topics" : "Assuntos", value: tags.join(", ") },
+];
 const defaultBackHref = Astro.url.pathname.includes("/writeups/")
   ? (isEnglish ? "/en/writeups" : "/writeups")
   : (isEnglish ? "/en/articles" : "/artigos");
 ---
 <BaseLayout title={title} description={description} type="article" lang={lang}>
-  <article class="prose-page">
+  <article class:list={["prose-page", { "has-toc": hasToc }]}>
     <header class="article-header">
-      <a class="back-link" href={backHref || defaultBackHref}>← {isEnglish ? "Back" : "Voltar"}</a>
+      <a class="back-link" href={backHref || defaultBackHref}>{backLabel}</a>
       <h1>{title}</h1>
       <p>{description}</p>
-      <div class="article-meta">
-        <time datetime={date.toISOString()}>{date.toLocaleDateString(isEnglish ? "en-US" : "pt-BR", { day: "2-digit", month: "long", year: "numeric" })}</time>
-        {tags.map((tag: string) => <span>{tag}</span>)}
-      </div>
+      <dl class="article-facts">
+        {details.map((detail: { label: string; value: string }) => <div><dt>{detail.label}</dt><dd>{detail.value}</dd></div>)}
+        <div><dt>{isEnglish ? "Published" : "Publicado"}</dt><dd><time datetime={date.toISOString()}>{date.toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</time></dd></div>
+      </dl>
     </header>
-    <div class="prose"><slot /></div>
+    <div class="article-body">
+      {hasToc && <nav class="toc" aria-labelledby="toc-title">
+        <h2 id="toc-title">{isEnglish ? "On this page" : "Nesta página"}</h2>
+        <ol lang="pt-BR">{sections.map((heading: { slug: string; text: string }) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol>
+      </nav>}
+      <div class="prose"><slot /></div>
+    </div>
   </article>
   <script>
     document.addEventListener("astro:page-load", () => {
@@ -29,7 +44,7 @@ const defaultBackHref = Astro.url.pathname.includes("/writeups/")
         button.className = "copy-code";
         button.type = "button";
         const isEnglish = document.documentElement.lang === "en";
-        button.textContent = "[ COPY ]";
+        button.textContent = isEnglish ? "Copy" : "Copiar";
         button.setAttribute("aria-label", isEnglish ? "Copy code block" : "Copiar bloco de código");
         button.setAttribute("aria-live", "polite");
         const code = pre.querySelector("code");
@@ -48,15 +63,15 @@ const defaultBackHref = Astro.url.pathname.includes("/writeups/")
               selection?.addRange(range);
               throw new Error("Clipboard API indisponível");
             }
-            button.textContent = isEnglish ? "[ COPIED ]" : "[ SECURED ]";
+            button.textContent = isEnglish ? "Copied" : "Copiado";
             button.setAttribute("aria-label", isEnglish ? "Code copied" : "Código copiado");
           } catch {
-            button.textContent = "[ SELECT ]";
+            button.textContent = isEnglish ? "Press Ctrl+C" : "Use Ctrl+C";
             button.setAttribute("aria-label", isEnglish ? "Code selected; copy it manually" : "Código selecionado; copie manualmente");
           }
           window.clearTimeout(resetTimer);
           resetTimer = window.setTimeout(() => {
-            button.textContent = "[ COPY ]";
+            button.textContent = isEnglish ? "Copy" : "Copiar";
             button.setAttribute("aria-label", isEnglish ? "Copy code block" : "Copiar bloco de código");
           }, 2400);
         });

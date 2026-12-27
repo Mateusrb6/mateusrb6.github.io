@@ -7,10 +7,12 @@ export default defineConfig({
   devToolbar: {
     enabled: false,
   },
+  // The CSP only allows scripts from 'self', so Astro must not inline small ones.
+  vite: { build: { assetsInlineLimit: 0 } },
   integrations: [sitemap()],
   markdown: {
     shikiConfig: {
-      theme: "github-dark",
+      theme: "github-dark-default",
       wrap: true,
     },
   },

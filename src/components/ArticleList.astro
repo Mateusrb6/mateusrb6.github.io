@@ -1,0 +1,18 @@
+---
+import { getCollection } from "astro:content";
+
+interface Props { lang: "pt-BR" | "en"; }
+const { lang } = Astro.props;
+const english = lang === "en";
+const articles = (await getCollection("articles"))
+  .filter((item) => !item.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+{articles.length === 0 ? <p class="empty-state">{english ? "No articles published yet." : "Nenhum artigo publicado ainda."}</p> :
+  <div class="content-list">
+    {articles.map((item) => <a class="content-row" href={`${english ? "/en/articles" : "/artigos"}/${item.id}/`}>
+      <h2>{item.data.title}</h2>
+      <p>{item.data.summary}</p>
+      <time datetime={item.data.date.toISOString()}>{item.data.date.toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}</time>
+    </a>)}
+  </div>}

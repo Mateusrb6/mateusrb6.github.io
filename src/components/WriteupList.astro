@@ -1,0 +1,52 @@
+---
+import { getCollection } from "astro:content";
+import { translateMetadata, writeupEnglish } from "../data/i18n";
+
+interface Props { lang: "pt-BR" | "en"; }
+const { lang } = Astro.props;
+const english = lang === "en";
+const base = english ? "/en/writeups" : "/writeups";
+const label = (value: string) => english ? translateMetadata(value) : value;
+const writeups = (await getCollection("writeups"))
+  .filter((item) => !item.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+// Offer a filter only when it can narrow the list.
+const count = (key: "platform" | "os", value: string) => writeups.filter((item) => item.data[key] === value).length;
+const groups = ([
+  { type: "platform", legend: english ? "Platform" : "Plataforma" },
+  { type: "os", legend: english ? "System" : "Sistema" },
+] as const)
+  .map((group) => ({ ...group, values: [...new Set(writeups.map((item) => item.data[group.type]))].sort((a, b) => count(group.type, b) - count(group.type, a)) }))
+  .filter((group) => group.values.length > 1);
+---
+{writeups.length === 0 ? <p class="empty-state">{english ? "No write-ups published yet." : "Nenhum write-up publicado ainda."}</p> : <>
+  {groups.length > 0 && <div class="filters">
+    {groups.map((group) => <fieldset>
+      <legend>{group.legend}</legend>
+      <button type="button" class="active" aria-pressed="true" data-filter-type={group.type} data-filter="all">{english ? "All" : "Todos"} <span>{writeups.length}</span></button>
+      {group.values.map((value) => <button type="button" aria-pressed="false" data-filter-type={group.type} data-filter={value}>{label(value)} <span>{count(group.type, value)}</span></button>)}
+    </fieldset>)}
+  </div>}
+  <div class="content-list">
+    {writeups.map((item) => {
+      const copy = english ? writeupEnglish[item.id as keyof typeof writeupEnglish] : undefined;
+      return <a class="content-row" href={`${base}/${item.id}/`} data-platform={item.data.platform} data-os={item.data.os}>
+        <h2>{copy?.title || item.data.title}</h2>
+        <p>{copy?.summary || item.data.summary}</p>
+        <dl>
+          <div><dt class="visually-hidden">{english ? "System" : "Sistema"}</dt><dd>{label(item.data.os)}</dd></div>
+          <div><dt class="visually-hidden">{english ? "Difficulty" : "Dificuldade"}</dt><dd>{label(item.data.difficulty)}</dd></div>
+        </dl>
+        <time datetime={item.data.date.toISOString()}>{item.data.date.toLocaleDateString(lang, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}</time>
+      </a>;
+    })}
+  </div>
+  <p class="no-results" role="status" aria-live="polite" hidden>{english ? "No write-ups match this filter." : "Nenhum write-up corresponde a esse filtro."}</p>
+</>}
+
+<script>
+  import { initializeWriteupFilters } from "../scripts/writeup-filters.mjs";
+
+  document.addEventListener("astro:page-load", () => initializeWriteupFilters());
+</script>

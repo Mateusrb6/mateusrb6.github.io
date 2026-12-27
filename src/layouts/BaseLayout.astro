@@ -1,11 +1,8 @@
 ---
+import "@fontsource/b612/latin-400.css";
+import "@fontsource/b612/latin-700.css";
+import "@fontsource/b612-mono/latin-400.css";
 import "../styles/global.css";
-import "@fontsource/ibm-plex-mono/latin-400.css";
-import "@fontsource/ibm-plex-mono/latin-600.css";
-import "@fontsource/saira-condensed/latin-600.css";
-import "@fontsource/saira-condensed/latin-700.css";
-import "@fontsource/source-sans-3/latin-400.css";
-import "@fontsource/source-sans-3/latin-600.css";
 import { ClientRouter } from "astro:transitions";
 import { site } from "../data/site";
 
@@ -23,9 +20,9 @@ const {
   lang = Astro.url.pathname.startsWith("/en") ? "en" : "pt-BR",
 } = Astro.props;
 const isEnglish = lang === "en";
-const pageTitle = title === site.name ? title : `${title} · ${site.name}`;
+const pageTitle = title === site.name ? title : `${title} | ${site.name}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL("/og.svg", Astro.site);
+const ogImage = new URL("/og.png", Astro.site);
 const currentPath = Astro.url.pathname;
 const toEnglishPath = (path: string) => {
   if (path === "/") return "/en/";
@@ -43,6 +40,18 @@ const portuguesePath = isEnglish ? toPortuguesePath(currentPath) : currentPath;
 const englishPath = isEnglish ? currentPath : toEnglishPath(currentPath);
 const homePath = isEnglish ? "/en/" : "/";
 const isHome = currentPath === "/" || currentPath === "/en" || currentPath === "/en/";
+const navigation = isEnglish ? [
+  { section: "resume", label: "Résumé", href: "/en/resume" },
+  { section: "writeups", label: "Write-ups", href: "/en/writeups" },
+  { section: "articles", label: "Articles", href: "/en/articles" },
+  { section: "contact", label: "Contact", href: "/en/#contact" },
+] : [
+  { section: "resume", label: "Currículo", href: "/curriculo" },
+  { section: "writeups", label: "Write-ups", href: "/writeups" },
+  { section: "articles", label: "Artigos", href: "/artigos" },
+  { section: "contact", label: "Contato", href: "/#contato" },
+];
+const section = navigation.find(({ href }) => currentPath === href || currentPath.startsWith(`${href}/`))?.section;
 ---
 
 <!doctype html>
@@ -51,8 +60,9 @@ const isHome = currentPath === "/" || currentPath === "/en" || currentPath === "
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#e3e5e1" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#e3e5e1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1b1f24" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; form-action 'self'; img-src 'self' data:; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'" />
     <link rel="canonical" href={canonical} />
@@ -67,19 +77,27 @@ const isHome = currentPath === "/" || currentPath === "/en" || currentPath === "
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:alt" content={isEnglish ? "Mateus Reis Bastos — Information security, SOC, and Blue Team" : "Mateus Reis Bastos — Segurança da informação, SOC e Blue Team"} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={isEnglish ? "Mateus Reis Bastos, networks, infrastructure and security" : "Mateus Reis Bastos, redes, infraestrutura e segurança"} />
     <meta name="twitter:card" content="summary_large_image" />
     <title>{pageTitle}</title>
     <ClientRouter />
   </head>
-  <body class:list={{ "is-home": isHome, "is-interior": !isHome }}>
+  <body class:list={{ "is-home": isHome, "is-interior": !isHome }} data-section={section}>
     <a class="skip-link" href="#conteudo">{isEnglish ? "Skip to content" : "Pular para o conteúdo"}</a>
-    {!isHome && <a class="home-control" href={homePath} aria-label={isEnglish ? "Return to the main index" : "Voltar ao índice principal"}>← {isEnglish ? "Home" : "Início"}</a>}
-    {!isHome && <nav class="language-control" aria-label={isEnglish ? "Select language" : "Selecionar idioma"}>
-      <a href={portuguesePath} lang="pt-BR" hreflang="pt-BR" aria-current={isEnglish ? undefined : "page"}>PT</a>
-      <span aria-hidden="true">/</span>
-      <a href={englishPath} lang="en" hreflang="en" aria-current={isEnglish ? "page" : undefined}>EN</a>
-    </nav>}
+    {!isHome && <header class="site-header">
+      <div class="site-header-inner shell">
+        <a class="site-name" href={homePath}>{site.name}</a>
+        <nav class="site-nav" aria-label={isEnglish ? "Main navigation" : "Navegação principal"}>
+          {navigation.map((item) => <a href={item.href} aria-current={item.section === section ? (currentPath.replace(/\/$/, "") === item.href ? "page" : "true") : undefined}>{item.label}</a>)}
+        </nav>
+        <nav class="language-switch" aria-label={isEnglish ? "Select language" : "Selecionar idioma"}>
+          <a href={portuguesePath} lang="pt-BR" hreflang="pt-BR" aria-current={isEnglish ? undefined : "page"}>Português</a>
+          <a href={englishPath} lang="en" hreflang="en" aria-current={isEnglish ? "page" : undefined}>English</a>
+        </nav>
+      </div>
+    </header>}
 
     <main id="conteudo"><slot /></main>
 </body>
