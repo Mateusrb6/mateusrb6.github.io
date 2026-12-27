@@ -10,7 +10,7 @@ const { item } = Astro.props;
 const { Content, headings } = await render(item);
 const copy = writeupEnglish[item.id as keyof typeof writeupEnglish];
 ---
-<ContentLayout headings={headings} lang="en" title={copy?.title || item.data.title} description={copy?.summary || item.data.summary} date={item.data.date} tags={[translateMetadata(item.data.platform), translateMetadata(item.data.difficulty), translateMetadata(item.data.os), ...item.data.tags]}>
-  <aside class="translation-note"><strong>Translation note:</strong> the navigation and metadata are available in English; the technical report below is preserved in its original Portuguese version.</aside>
+<ContentLayout headings={headings} lang="en" title={copy?.title || item.data.title} description={copy?.summary || item.data.summary} date={item.data.date} facts={[{ label: "Platform", value: translateMetadata(item.data.platform) }, { label: "System", value: translateMetadata(item.data.os) }, { label: "Difficulty", value: translateMetadata(item.data.difficulty) }]} tags={item.data.tags}>
+  <aside class="translation-note">This write-up is only available in Portuguese for now.</aside>
   <div lang="pt-BR"><Content /></div>
 </ContentLayout>

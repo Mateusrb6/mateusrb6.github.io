@@ -1,6 +1,5 @@
 export const site = {
   name: "Mateus Reis Bastos",
-  title: "Segurança da informação · SOC e Blue Team · Estudante de Engenharia de Redes na UnB",
   description:
     "Portfólio técnico de Mateus Reis Bastos: currículo, write-ups de CTF e artigos sobre segurança da informação.",
   location: "Brasília – DF",

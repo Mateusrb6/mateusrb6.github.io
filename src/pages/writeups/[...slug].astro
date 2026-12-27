@@ -8,6 +8,6 @@ export async function getStaticPaths() {
 const { item } = Astro.props;
 const { Content, headings } = await render(item);
 ---
-<ContentLayout headings={headings} title={item.data.title} description={item.data.summary} date={item.data.date} tags={[item.data.platform, item.data.difficulty, ...item.data.tags]}>
+<ContentLayout headings={headings} title={item.data.title} description={item.data.summary} date={item.data.date} facts={[{ label: "Plataforma", value: item.data.platform }, { label: "Sistema", value: item.data.os }, { label: "Dificuldade", value: item.data.difficulty }]} tags={item.data.tags}>
   <Content />
 </ContentLayout>

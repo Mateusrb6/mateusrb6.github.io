@@ -1,5 +1,5 @@
-// Draws each patch cable from its port to its card, using their real positions.
-// Without JavaScript the coloured ports and cards still show which goes with which.
+// Draws each patch cable from its port to its outlet, using their real positions.
+// Without JavaScript the coloured ports and outlets still show which goes with which.
 const SVG = "http://www.w3.org/2000/svg";
 const stacked = window.matchMedia("(max-width: 759px)");
 
@@ -15,54 +15,55 @@ const draw = (patch) => {
   const origin = patch.getBoundingClientRect();
   const box = (element) => {
     const rect = element.getBoundingClientRect();
+    const left = rect.left - origin.left;
+    const top = rect.top - origin.top;
     return {
-      left: rect.left - origin.left,
-      right: rect.right - origin.left,
-      top: rect.top - origin.top,
-      bottom: rect.bottom - origin.top,
-      x: rect.left - origin.left + rect.width / 2,
-      y: rect.top - origin.top + rect.height / 2,
-      width: rect.width,
-      height: rect.height,
+      left, top, width: rect.width, height: rect.height,
+      right: left + rect.width, bottom: top + rect.height,
+      x: left + rect.width / 2, y: top + rect.height / 2,
     };
   };
+  // The connector fills the jack, leaving a thin dark rim.
+  const connector = (jack) => plug(jack.x, jack.y, jack.width - 4, jack.height - 4);
   const panel = box(patch.querySelector(".hub-panel"));
   const cables = [...patch.querySelectorAll(".hub-cable")];
 
   cables.forEach((cable, index) => {
     const color = cable.dataset.color;
-    const jack = box(patch.querySelector(`.hub-port.${color} .hub-jack`));
-    const card = box(patch.querySelector(`.hub-route.${color}`));
+    const port = box(patch.querySelector(`.hub-port.${color} .hub-jack`));
+    const outlet = box(patch.querySelector(`.hub-outlet.${color}`));
+    const jack = box(patch.querySelector(`.hub-outlet.${color} .hub-jack`));
     const path = document.createElementNS(SVG, "path");
-    const start = jack.y;
-    let end;
+    const bootWidth = (width) => Math.min(width * 0.55, 18);
+    let boot;
 
     if (stacked.matches) {
-      // One lane per cable beside the cards. The first card takes the inner lane
+      // One lane per cable beside the outlets. The first outlet takes the inner lane
       // and the lowest run, so no cable crosses another.
-      const lane = card.right + 13 + index * 9;
+      const lane = outlet.right + 9 + index * 9;
       const run = panel.bottom + 14 + (cables.length - 1 - index) * 9;
-      const entry = card.top + 27;
-      const bend = Math.min(10, (lane - jack.x) / 2);
+      const bend = Math.min(10, (lane - port.x) / 2);
       path.setAttribute("d", [
-        `M${jack.x} ${start}V${run - bend}`,
-        `Q${jack.x} ${run} ${jack.x + bend} ${run}`,
+        `M${port.x} ${port.y}V${run - bend}`,
+        `Q${port.x} ${run} ${port.x + bend} ${run}`,
         `H${lane - bend}`,
         `Q${lane} ${run} ${lane} ${run + bend}`,
-        `V${entry - 8}`,
-        `Q${lane} ${entry} ${lane - 8} ${entry}`,
-        `H${card.right}`,
+        `V${jack.y - 8}`,
+        `Q${lane} ${jack.y} ${lane - 8} ${jack.y}`,
+        `H${jack.x}`,
       ].join(""));
-      end = plug(card.right + 2, entry, 8, 13);
+      boot = plug(jack.right + 1, jack.y, 8, bootWidth(jack.height) - 1);
     } else {
-      const slack = (card.top - panel.bottom) * 0.6;
-      path.setAttribute("d", `M${jack.x} ${start}V${panel.bottom}C${jack.x} ${panel.bottom + slack} ${card.x} ${card.top - slack} ${card.x} ${card.top}`);
-      end = plug(card.x, card.top - 4, 17, 12);
+      const entry = jack.top - 4;
+      const slack = (entry - panel.bottom) * 0.62;
+      path.setAttribute("d", `M${port.x} ${port.y}V${panel.bottom}C${port.x} ${panel.bottom + slack} ${jack.x} ${entry - slack} ${jack.x} ${entry}V${jack.y}`);
+      boot = plug(jack.x, jack.top - 1, bootWidth(jack.width), 8);
     }
-    // The connector fills the jack, leaving a thin dark rim, and tapers to the cable.
-    const connector = plug(jack.x, jack.y, jack.width - 4, jack.height - 4);
-    const boot = plug(jack.x, jack.bottom + 1, Math.min(jack.width * 0.55, 18), 8);
-    cable.replaceChildren(path, boot, connector, end);
+    cable.replaceChildren(
+      path,
+      plug(port.x, port.bottom + 1, bootWidth(port.width), 8), connector(port),
+      boot, connector(jack),
+    );
   });
 };
 
