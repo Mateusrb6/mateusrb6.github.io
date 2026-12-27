@@ -367,16 +367,22 @@ body.is-home { background: var(--bg); color: var(--text); }
 .hub-port { min-width: 0; flex: 1 1 0; display: grid; justify-items: center; gap: 5px; padding: 1px; border-radius: 3px; }
 .hub-jack { width: 100%; height: clamp(22px, 2.6vw, 32px); display: flex; align-items: flex-end; padding: 3px; background: #0f1317; border: 1px solid #39414a; border-radius: 2px; }
 .hub-jack i { width: 100%; height: 9px; display: block; background: #2b3239; border-radius: 1px; }
-.hub-port b { color: #5e666e; font: 400 9.5px/1.35 var(--font-mono); }
+.hub-port b { color: #8a929a; font: 400 9.5px/1.35 var(--font-mono); }
 .hub-port.blue .hub-jack i { background: var(--cable-blue); }.hub-port.orange .hub-jack i { background: var(--cable-orange); }.hub-port.green .hub-jack i { background: var(--cable-green); }.hub-port.brown .hub-jack i { background: var(--cable-brown); }
 .hub-port.blue b,.hub-port.orange b,.hub-port.green b,.hub-port.brown b { color: #e6e8e4; }
-.hub-cables { height: 78px; pointer-events: none; }
-.hub-cables svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.hub-cables .hub-cables-mobile,
-.hub-mobile-runs { display: none; }
-.hub-cables path { fill: none; stroke-width: 7; stroke-linecap: round; opacity: .95; }.hub-cables .blue { stroke: var(--cable-blue); }.hub-cables .orange { stroke: var(--cable-orange); }.hub-cables .green { stroke: var(--cable-green); }.hub-cables .brown { stroke: var(--cable-brown); }
-.hub-routes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
-.hub-route { min-height: 150px; display: flex; flex-direction: column; gap: 9px; padding: 20px 20px 18px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 0; box-shadow: inset 0 5px var(--hub-color); transition: transform .16s ease, box-shadow .16s ease; }
+.hub-patch { position: relative; }
+.hub-cables { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hub-cable { color: var(--cable-blue); transition: opacity .16s ease; }
+.hub-cable.orange { color: var(--cable-orange); }.hub-cable.green { color: var(--cable-green); }.hub-cable.brown { color: var(--cable-brown); }
+.hub-cable path { fill: none; stroke: currentColor; stroke-width: 7; stroke-linejoin: round; }
+.hub-cable rect { fill: currentColor; stroke: rgb(0 0 0 / 28%); }
+/* Pointing at a card traces its cable */
+.hub-patch:has(.hub-route.blue:is(:hover, :focus-visible)) .hub-cable:not(.blue),
+.hub-patch:has(.hub-route.orange:is(:hover, :focus-visible)) .hub-cable:not(.orange),
+.hub-patch:has(.hub-route.green:is(:hover, :focus-visible)) .hub-cable:not(.green),
+.hub-patch:has(.hub-route.brown:is(:hover, :focus-visible)) .hub-cable:not(.brown) { opacity: .25; }
+.hub-routes { margin-top: 84px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
+.hub-route { min-height: 150px; display: flex; flex-direction: column; gap: 9px; padding: 20px 20px 18px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 0; box-shadow: inset 0 5px var(--hub-color); transition: box-shadow .16s ease; }
 .hub-route.blue { --hub-color: var(--cable-blue); --hub-ink: var(--ink-blue); }.hub-route.orange { --hub-color: var(--cable-orange); --hub-ink: var(--ink-orange); }.hub-route.green { --hub-color: var(--cable-green); --hub-ink: var(--ink-green); }.hub-route.brown { --hub-color: var(--cable-brown); --hub-ink: var(--ink-brown); }
 .hub-route-port { color: var(--hub-ink); font: var(--type-meta)/1.4 var(--font-mono); letter-spacing: .08em; }
 .hub-route strong { margin-top: 2px; font-family: "Saira Condensed", "Arial Narrow", sans-serif; font-size: 31px; font-weight: 700; line-height: .95; letter-spacing: .01em; text-transform: uppercase; }
@@ -387,9 +393,13 @@ body.is-home { background: var(--bg); color: var(--text); }
 .hub-contact a,.hub-pending { display: flex; justify-content: space-between; gap: 1rem; margin: 0; padding: 7px 0; color: var(--accent); border-bottom: 1px solid var(--line); font-size: 15px; }
 .hub-contact a span,.hub-pending span { min-width: 0; color: var(--muted); font: var(--type-meta)/1.7 var(--font-mono); overflow-wrap: anywhere; text-align: right; }
 .hub-pending { color: var(--muted); }.hub-pending span { color: var(--faint); }
-@media (hover: hover) { .hub-language a:hover { color: var(--bg); background: var(--text); }.hub-route:hover { transform: translateY(-3px); box-shadow: inset 0 5px var(--hub-color), 0 8px 20px rgb(20 24 28 / 13%); }.hub-contact a:hover { text-decoration: underline; } }
-@media (max-width: 1010px) { .hub-cables { height: 20px; }.hub-cables svg { display: none; }.hub-routes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 680px) {
+@media (hover: hover) { .hub-language a:hover { color: var(--bg); background: var(--text); }.hub-route:hover { box-shadow: inset 0 5px var(--hub-color), 0 8px 20px rgb(20 24 28 / 13%); }.hub-contact a:hover { text-decoration: underline; } }
+@media (max-width: 1010px) {
+  .hub-route { padding-inline: 14px; }
+  .hub-route-port { letter-spacing: .02em; }
+  .hub-route strong { font-size: 27px; }
+}
+@media (max-width: 759px) {
   .hub-page {
     padding: max(16px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
@@ -403,64 +413,29 @@ body.is-home { background: var(--bg); color: var(--text); }
   .hub-panel { padding: 12px 10px 10px; }
   .hub-ports {
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    /* Odd ports on top, even below, as on real panels */
+    grid-template-rows: repeat(2, auto);
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
     gap: 7px 4px;
   }
   .hub-port { gap: 4px; }
   .hub-port b { font-size: 8px; }
   .hub-jack { height: 25px; padding: 2px; }
   .hub-jack i { height: 7px; }
-  .hub-cables { display: block; height: 64px; }
-  .hub-cables-desktop { display: none; }
-  .hub-cables-mobile { display: block !important; }
-  .hub-cables path { stroke-width: 5; }
+  .hub-cable path { stroke-width: 5; }
   .hub-routes,
   .hub-contact { grid-template-columns: 1fr; }
   .hub-routes {
-    position: relative;
     gap: 12px;
-    padding-left: 42px;
+    margin-top: 72px;
+    padding-right: 44px;
   }
-  .hub-mobile-runs {
-    position: absolute;
-    z-index: 0;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 34px;
-    display: block;
-  }
-  .hub-mobile-run {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 5px;
-    border-radius: 4px;
-  }
-  .hub-mobile-run.blue { left: 2px; background: var(--cable-blue); }
-  .hub-mobile-run.orange { left: 10px; background: var(--cable-orange); }
-  .hub-mobile-run.green { left: 18px; background: var(--cable-green); }
-  .hub-mobile-run.brown { left: 26px; background: var(--cable-brown); }
   .hub-route {
-    position: relative;
-    z-index: 1;
     min-height: 0;
     padding: 18px;
   }
-  .hub-route::before {
-    position: absolute;
-    top: 27px;
-    left: calc(-42px + var(--wire-offset));
-    width: calc(42px - var(--wire-offset));
-    height: 5px;
-    content: "";
-    background: var(--hub-color);
-    border-radius: 4px 0 0 4px;
-  }
-  .hub-route.blue { --wire-offset: 2px; }
-  .hub-route.orange { --wire-offset: 10px; }
-  .hub-route.green { --wire-offset: 18px; }
-  .hub-route.brown { --wire-offset: 26px; }
+  .hub-route-port { letter-spacing: .08em; }
   .hub-route strong { font-size: clamp(1.75rem, 9vw, 2rem); }
   .hub-route-copy { font-size: .95rem; }
   .hub-contact { gap: 24px; margin-top: 32px; }
@@ -475,7 +450,7 @@ body.is-home { background: var(--bg); color: var(--text); }
   .hub-language a { min-width: 36px; padding-inline: 7px; }
 }
 @media (pointer: coarse) { .hub-language a { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; } }
-@media (prefers-reduced-motion: reduce) { .hub-route { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hub-route, .hub-cable { transition: none; } }
 
 /* Interior pages — continuation of the patch-panel home language */
 body.is-interior {

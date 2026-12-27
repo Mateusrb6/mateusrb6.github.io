@@ -8,8 +8,8 @@ const ports = Array.from({ length: 24 }, (_, index) => index + 1);
 const patched = new Map([
   [3, { color: "blue", protocol: "HTTPS", port: "443" }],
   [9, { color: "orange", protocol: "SSH", port: "22" }],
-  [15, { color: "green", protocol: "DNS", port: "53" }],
-  [21, { color: "brown", protocol: "SMTP", port: "25" }],
+  [16, { color: "green", protocol: "DNS", port: "53" }],
+  [22, { color: "brown", protocol: "SMTP", port: "25" }],
 ]);
 const labels = pt ? {
   port: "PORTA",
@@ -64,43 +64,30 @@ const cards = [
       {currentPractice && <p class="hub-current-practice"><span>{currentPractice.title}</span>{currentPractice.copy}</p>}
     </section>
 
-    <section class="hub-panel" aria-label={pt ? "Painel de conexões" : "Connection panel"}>
-      <div class="hub-ports" aria-hidden="true">
-        {ports.map((number) => {
-          const connection = patched.get(number);
-          return <span class:list={["hub-port", connection?.color]}>
-            <span class="hub-jack"><i></i></span>
-            <b>{number.toString().padStart(2, "0")}</b>
-          </span>;
-        })}
-      </div>
-    </section>
+    <div class="hub-patch">
+      <section class="hub-panel" aria-label={pt ? "Painel de conexões" : "Connection panel"}>
+        <div class="hub-ports" aria-hidden="true">
+          {ports.map((number) => {
+            const connection = patched.get(number);
+            return <span class:list={["hub-port", connection?.color]}>
+              <b>{number.toString().padStart(2, "0")}</b>
+              <span class="hub-jack"><i></i></span>
+            </span>;
+          })}
+        </div>
+      </section>
 
-    <div class="hub-cables" aria-hidden="true">
-      <svg class="hub-cables-desktop" viewBox="0 0 1000 78" preserveAspectRatio="none">
-        <path class="blue" d="M104 0C104 26 117 41 125 78" />
-        <path class="orange" d="M354 0C354 27 371 43 375 78" />
-        <path class="green" d="M604 0C604 27 621 43 625 78" />
-        <path class="brown" d="M854 0C854 27 875 43 875 78" />
-      </svg>
-      <svg class="hub-cables-mobile" viewBox="0 0 1000 64" preserveAspectRatio="none">
-        <path class="blue" d="M208 0C208 25 10 35 10 64" />
-        <path class="orange" d="M708 0C708 27 30 38 30 64" />
-        <path class="green" d="M208 0C208 31 50 43 50 64" />
-        <path class="brown" d="M708 0C708 34 70 46 70 64" />
+      <nav class="hub-routes" aria-label={pt ? "Rotas principais" : "Primary routes"}>
+        {cards.map((card) => <a class:list={["hub-route", card.color]} href={card.href}>
+          <span class="hub-route-port">{labels.port} {card.port} · {card.protocol}</span>
+          <strong>{card.title}</strong>
+          <span class="hub-route-copy">{card.copy}</span>
+        </a>)}
+      </nav>
+      <svg class="hub-cables" aria-hidden="true">
+        {cards.map((card) => <g class={`hub-cable ${card.color}`} data-color={card.color}></g>)}
       </svg>
     </div>
-
-    <nav class="hub-routes" aria-label={pt ? "Rotas principais" : "Primary routes"}>
-      <span class="hub-mobile-runs" aria-hidden="true">
-        {cards.map((card) => <i class={`hub-mobile-run ${card.color}`}></i>)}
-      </span>
-      {cards.map((card) => <a class:list={["hub-route", card.color]} href={card.href}>
-        <span class="hub-route-port">{labels.port} {card.port} · {card.protocol}</span>
-        <strong>{card.title}</strong>
-        <span class="hub-route-copy">{card.copy}</span>
-      </a>)}
-    </nav>
 
     <section class="hub-contact" id={pt ? "contato" : "contact"} aria-labelledby="hub-contact-title">
       <div><h2 id="hub-contact-title">{labels.contactTitle}</h2><a href={site.links.github} target="_blank" rel="noreferrer" aria-label={`GitHub ${labels.opensNewTab}`}>GitHub <span>@mateusrb6</span></a><a href={site.links.linkedin} target="_blank" rel="noreferrer" aria-label={`LinkedIn ${labels.opensNewTab}`}>LinkedIn <span>mateusrbastos</span></a><a href={`mailto:${site.email}`}>E-mail <span>{site.email}</span></a></div>
@@ -112,3 +99,9 @@ const cards = [
 
   </div>
 </div>
+
+<script>
+  import { initializePatchCables } from "../scripts/patch-cables.mjs";
+
+  document.addEventListener("astro:page-load", initializePatchCables);
+</script>
