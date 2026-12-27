@@ -70,5 +70,9 @@ export const initializePatchCables = () => {
   const patch = document.querySelector(".hub-patch");
   if (!patch) return;
   // The observer also fires once on observe, which makes the first drawing.
-  new ResizeObserver(() => draw(patch)).observe(patch);
+  new ResizeObserver((_, observer) => {
+    // Page transitions remove the panel, which reports a zero size.
+    if (patch.isConnected) draw(patch);
+    else observer.disconnect();
+  }).observe(patch);
 };
