@@ -3,6 +3,7 @@
 const SVG = "http://www.w3.org/2000/svg";
 const stacked = window.matchMedia("(max-width: 759px)");
 
+// A rounded block centred on x, y.
 const plug = (x, y, width, height) => {
   const rect = document.createElementNS(SVG, "rect");
   Object.entries({ x: x - width / 2, y: y - height / 2, width, height, rx: 2 })
@@ -20,6 +21,9 @@ const draw = (patch) => {
       top: rect.top - origin.top,
       bottom: rect.bottom - origin.top,
       x: rect.left - origin.left + rect.width / 2,
+      y: rect.top - origin.top + rect.height / 2,
+      width: rect.width,
+      height: rect.height,
     };
   };
   const panel = box(patch.querySelector(".hub-panel"));
@@ -30,7 +34,7 @@ const draw = (patch) => {
     const jack = box(patch.querySelector(`.hub-port.${color} .hub-jack`));
     const card = box(patch.querySelector(`.hub-route.${color}`));
     const path = document.createElementNS(SVG, "path");
-    const start = jack.bottom - 6;
+    const start = jack.y;
     let end;
 
     if (stacked.matches) {
@@ -55,7 +59,10 @@ const draw = (patch) => {
       path.setAttribute("d", `M${jack.x} ${start}V${panel.bottom}C${jack.x} ${panel.bottom + slack} ${card.x} ${card.top - slack} ${card.x} ${card.top}`);
       end = plug(card.x, card.top - 4, 17, 12);
     }
-    cable.replaceChildren(path, plug(jack.x, jack.bottom + 1, stacked.matches ? 9 : 13, 8), end);
+    // The connector fills the jack, leaving a thin dark rim, and tapers to the cable.
+    const connector = plug(jack.x, jack.y, jack.width - 4, jack.height - 4);
+    const boot = plug(jack.x, jack.bottom + 1, Math.min(jack.width * 0.55, 18), 8);
+    cable.replaceChildren(path, boot, connector, end);
   });
 };
 
