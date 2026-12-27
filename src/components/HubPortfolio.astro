@@ -59,6 +59,7 @@ const cards = [
     <section class="hub-hero" aria-labelledby="hub-title">
       <div>
         <h1 id="hub-title">Mateus Reis<br />Bastos</h1>
+        <p class="hub-role">{(pt ? site.title : "Information security · SOC and Blue Team · Network Engineering student at UnB").replaceAll(" ·", "\u00a0·")}</p>
       </div>
       {currentPractice && <p class="hub-current-practice"><span>{currentPractice.title}</span>{currentPractice.copy}</p>}
     </section>
