@@ -59,7 +59,7 @@ const contacts = [
     </div>
     <nav class="hub-outlets" aria-label={pt ? "Seções do site" : "Site sections"}>
       {outlets.map((outlet) => <a class:list={["hub-outlet", outlet.color]} href={outlet.href}>
-        <span class="hub-jack" aria-hidden="true"><i></i></span>
+        <span class="hub-slot" aria-hidden="true"></span>
         <strong>{outlet.title}</strong>
         <span class="hub-outlet-copy">{outlet.copy}</span>
       </a>)}
